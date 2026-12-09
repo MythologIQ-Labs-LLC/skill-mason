@@ -69,6 +69,8 @@ def reduce_claims(document):
     for item in raw_observations:
         exact_fields(item, ("target", "gate", "revision",
                             "outcome", "attempt_id"), "OBSERVATION_SCHEMA")
+        require(ident(item["target"]) and ident(item["gate"]),
+                "OBSERVATION_SCOPE", "invalid observation target or gate")
         key = item["target"], item["gate"]
         require(key in declared, "OBSERVATION_SCOPE",
                 "an observation refers to an unknown declared gate/target")
