@@ -126,3 +126,7 @@ artifact-provenance task cannot be squeezed into a CI gate claim reducer;
 an apparently matching conditional disposition is not a complete source-skill
 answer. Policy conflict and authority questions must remain outside this
 kernel's claimed coverage.
+
+## First-slice maturity prerequisite
+
+Owner correction in #100 requires V1+ formal stable-reference qualification, complete standalone README, exact G5 ACCEPT_SCOPE and G6-G8 delivery evidence before considering application suitability. See `scripts/skill_to_app_maturity.py`, `stable-reference-evidence.json` and `mcp-auditor-fitness.md`. The screen compares the closed candidate descriptor against a separately selected byte-pinned register; a match is not authentication of package bytes, source rights, README quality, translation independence or permission to compile. The historical generic source preflight remains nonauthorizing. Scheduled Work Proof Auditor is excluded from the first slice; never equate a version header or generated ZIP with formal V1 qualification.
