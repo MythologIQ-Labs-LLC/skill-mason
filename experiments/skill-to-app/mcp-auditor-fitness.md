@@ -65,3 +65,5 @@ The initial selection gate now checks the exact separately pinned
 stable-reference evidence register before an admitted package proceeds to
 semantic/economic fit assessment. It cannot authenticate caller-supplied
 pins, establish README quality merely by filename, or grant build authority.
+
+The maturity test now uses the actual excluded Scheduled Work Proof Auditor descriptor from the Dec 9 reference snapshot, not just a hypothetical old-version package. The optional local snapshot check compares every expected regular member's byte size and Git blob digest and rejects missing, unexpected, changed, or symlinked members. It does not execute source files or assert an authenticated immutable snapshot or file modes. Omit the snapshot only for metadata triage; no source-byte qualification is claimed in that mode. The test supplies synthetic local bytes, not the actual downloaded release ZIP.

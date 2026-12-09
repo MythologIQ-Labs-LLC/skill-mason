@@ -29,10 +29,7 @@ class MaturityTests(unittest.TestCase):
         self.assertFalse(result["production_eligible"])
 
     def test_version_header_or_zip_alone_does_not_establish_maturity(self):
-        x = copy.deepcopy(self.candidate)
-        x["skill"] = "scheduled-work-proof-auditor"
-        x["version"] = "1.1.0"
-        x["members"] = [m for m in x["members"] if m["path"] != "README.md"]
+        x = json.loads((ROOT / "scheduled-work-proof-auditor-excluded.json").read_bytes())
         result = screen(x, self.registry)
         self.assertEqual(result["state"], "HOLD_MATURITY")
         self.assertIn("STANDALONE_PACKAGE_DOCUMENTATION_REQUIRED", result["blockers"])
@@ -97,6 +94,43 @@ class MaturityTests(unittest.TestCase):
         before = screen(self.candidate, self.registry)
         self.candidate["members"].reverse()
         self.assertEqual(before, screen(self.candidate, self.registry))
+
+    def test_snapshot_byte_checks_require_complete_exact_member_bytes(self):
+        # Fictional local bytes, not a claim of verified public ZIP contents.
+        x = copy.deepcopy(self.candidate)
+        r = copy.deepcopy(self.registry)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for member in x["members"]:
+                path = root / member["path"]
+                path.parent.mkdir(parents=True, exist_ok=True)
+                raw = ("fixture:" + member["path"]).encode()
+                path.write_bytes(raw)
+                member["size"] = len(raw)
+                member["blob"] = hashlib.sha1(
+                    ("blob " + str(len(raw)) + "\\0").encode("ascii") + raw).hexdigest()
+            r["records"][0]["members"] = copy.deepcopy(x["members"])
+            got = screen(x, r, root)
+            self.assertTrue(got["candidate_bytes_verified"])
+            self.assertFalse(got["snapshot_stability_authenticated"])
+            self.assertFalse(got["snapshot_file_modes_verified"])
+            self.assertFalse(got["compilation_authority"])
+            path = root / "README.md"
+            old = path.read_bytes()
+            path.write_bytes(b"x" * len(old))
+            with self.assertRaises(IntakeRefusal) as ctx:
+                screen(x, r, root)
+            self.assertEqual(ctx.exception.code, "SNAPSHOT_BLOB_MISMATCH")
+            path.write_bytes(old)
+            (root / "extra.txt").write_text("extra", encoding="utf-8")
+            with self.assertRaises(IntakeRefusal) as ctx:
+                screen(x, r, root)
+            self.assertEqual(ctx.exception.code, "SNAPSHOT_EXTRA_MEMBER")
+            (root / "extra.txt").unlink()
+            path.unlink()
+            with self.assertRaises(IntakeRefusal) as ctx:
+                screen(x, r, root)
+            self.assertEqual(ctx.exception.code, "SNAPSHOT_MISSING_MEMBER")
 
     def test_registry_pin_changes_require_explicit_new_selection(self):
         raw = REG.read_bytes()

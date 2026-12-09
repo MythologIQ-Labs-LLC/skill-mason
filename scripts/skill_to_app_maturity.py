@@ -8,9 +8,10 @@ reviewer, receipt, package bytes, registry selection, or rights.
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from scripts.skill_to_app_intake import IntakeRefusal, parse_json, read_regular_file, require
 
 SCHEMA = "qortara/stable-reference-evidence/1"
@@ -77,7 +78,41 @@ def candidate_identity(candidate):
     return {k: candidate[k] for k in IDENTITY if k != "members"}, members
 
 
-def screen(candidate, registry):
+def verify_snapshot_members(root, expected):
+    """Check member bytes in a caller-protected, stable snapshot; do not execute.
+
+    The host must keep the snapshot stable. No authentication of filesystem
+    containment under concurrent ancestor replacement is claimed.
+    """
+    root = Path(root).absolute()
+    require(not any(p.is_symlink() for p in (root, *root.parents))
+            and root.is_dir(), "SNAPSHOT_ROOT", "stable nonsymlinked directory required")
+    actual = set()
+    remaining = 64_000_000
+
+    def fail_walk(_):
+        raise IntakeRefusal("SNAPSHOT_IO", "cannot enumerate complete snapshot")
+
+    for directory, dirs, files in os.walk(root, followlinks=False, onerror=fail_walk):
+        require(not any((Path(directory) / name).is_symlink() for name in dirs),
+                "SNAPSHOT_SYMLINK", "directory symlinks are not permitted")
+        for name in files:
+            path = Path(directory) / name
+            relative = path.relative_to(root).as_posix()
+            require(relative in expected, "SNAPSHOT_EXTRA_MEMBER",
+                    "snapshot contains an unregistered file")
+            _, blob, size = expected[relative]
+            require(size <= remaining, "SNAPSHOT_BOUNDS", "snapshot exceeds byte budget")
+            data = read_regular_file(path, size)
+            require(len(data) == size, "SNAPSHOT_SIZE", "snapshot member size differs")
+            digest = hashlib.sha1(("blob " + str(len(data)) + "\\0").encode("ascii") + data).hexdigest()
+            require(digest == blob, "SNAPSHOT_BLOB_MISMATCH", "snapshot member bytes differ")
+            remaining -= len(data)
+            actual.add(relative)
+    require(actual == set(expected), "SNAPSHOT_MISSING_MEMBER", "snapshot is incomplete")
+
+
+def screen(candidate, registry, package_root=None):
     identity, members = candidate_identity(candidate)
     require(isinstance(registry, dict) and registry.get("schema") == SCHEMA
             and registry.get("evidence_class") == "AUTHOR_READBACK_OF_RECORDED_INDEPENDENT_ACCEPTANCE"
@@ -117,13 +152,19 @@ def screen(candidate, registry):
                 valid_hex(d.get("asset_sha256"), SHA256) and
                 isinstance(d.get("receipt"), str) and d["receipt"].startswith("https://github.com/")):
             blockers.append("G6_G8_EXACT_DELIVERY_REQUIRED")
+    bytes_matched = False
+    if not blockers and package_root is not None:
+        verify_snapshot_members(package_root, members)
+        bytes_matched = True
     return {"schema": "qortara/stable-reference-screen/1",
             "state": "HOLD_MATURITY" if blockers else "MATCHED_RECORDED_STABLE_REFERENCE",
             "blockers": blockers, "candidate": identity,
             "member_count": len(members),
             "recorded_reference_match": not blockers,
             "registry_origin_authenticated": False,
-            "candidate_bytes_verified": False,
+            "candidate_bytes_verified": bytes_matched,
+            "snapshot_stability_authenticated": False,
+            "snapshot_file_modes_verified": False,
             "readme_completeness_adjudicated_by_this_check": False,
             "independent_review_of_translation": False,
             "semantic_fitness": "NOT_ESTABLISHED",
@@ -135,12 +176,13 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candidate", required=True)
     parser.add_argument("--registry", required=True)
+    parser.add_argument("--package-root", help="optional host-protected stable package snapshot; omit for metadata-only triage")
     parser.add_argument("--expected-registry-sha256", required=True)
     args = parser.parse_args(argv)
     try:
         registry = pinned_registry(args.registry, args.expected_registry_sha256)
         candidate = parse_json(read_regular_file(args.candidate, 256_000))
-        result = screen(candidate, registry)
+        result = screen(candidate, registry, args.package_root)
         print(json.dumps(result, sort_keys=True, indent=2))
         return 0 if result["recorded_reference_match"] else 3
     except IntakeRefusal as exc:
