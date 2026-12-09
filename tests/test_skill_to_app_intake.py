@@ -70,7 +70,7 @@ class IntakeTests(unittest.TestCase):
     def refused(self, code, *, source=None, pin=None, proposal=None):
         with self.assertRaises(IntakeRefusal) as ctx:
             inspect(source or self.source, pin or self.pin,
-                    self.plan_file if proposal is None else proposal)
+                    self.plan_file if proposal is None else (None if proposal is False else proposal))
         self.assertEqual(ctx.exception.code, code)
 
     def test_real_first_party_case_is_reviewable_but_cannot_be_compiled(self):
