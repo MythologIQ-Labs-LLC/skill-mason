@@ -112,7 +112,8 @@ class IntakeTests(unittest.TestCase):
         x = inspect(self.source, self.pin, self.plan_file)
         self.assertIn("NO_DECLARED_DETERMINISTIC_KERNEL", x["blockers"])
         self.assertEqual(x["mode_counts"]["deterministic"], 0)
-        self.assertEqual(x["decision"], "HOLD_NO_APP_BUILD")
+        self.assertEqual(x["qualification_lane"], "NO_GO_CURRENT_PROPOSAL")
+        self.assertEqual(x["decision"], "NO_GO_CURRENT_MORPH_PROPOSAL")
 
     def test_missing_or_duplicate_step_mapping_is_refused(self):
         self.plan["steps"].pop()
@@ -171,8 +172,17 @@ class IntakeTests(unittest.TestCase):
         x = inspect(source, pin)
         self.assertEqual(x["inventory"]["format"], "agent-skill-markdown")
         self.assertFalse(x["inventory"]["declared_refusals"])
+        self.assertIn("SOURCE_SEMANTIC_EXTRACTION_REQUIRED", x["blockers"])
         self.assertFalse((self.dir / "should-never-exist").exists())
         self.assertEqual(x["decision"], "HOLD_NO_APP_BUILD")
+
+    def test_markdown_morph_plan_cannot_claim_complete_semantics_from_numbered_lines(self):
+        source = self.dir / "SKILL.md"
+        source.write_text("---\nname: experiment\n---\n# Instructions\n1. Improvise a solution\n2. Don't expose secrets\n", encoding="utf-8")
+        pin = hashlib.sha256(source.read_bytes()).hexdigest()
+        candidate = plan_fixture(pin)
+        self.plan_file.write_text(json.dumps(candidate), encoding="utf-8")
+        self.refused("PLAN_NEEDS_STRUCTURED_SOURCE", source=source, pin=pin)
 
     def test_symlink_and_binary_and_no_steps_sources_refuse(self):
         symlink = self.dir / "symlink"

@@ -90,3 +90,21 @@ the original agent skill on unseen positive/negative/adversarial cases.
 Record costs, omissions, false ready verdicts, review effort and residual
 inference. Only after a usable application passes those tests should an
 owner-approved new product ADR/README/PRD be proposed.
+
+## Decision lanes (proposal-only)
+
+- `HOLD_FOR_EXTRACTION`: source lacks a reviewed structured morph
+  proposal (especially ordinary Markdown, for which numbered lines are not
+  reliable policy, output or refusal definitions).
+- `HOLD_FOR_REVIEW`: a structured proposal declares some potential
+  deterministic operations, but its usefulness, independent semantics,
+  origin, dependency closure, rights and release safety remain unverified.
+- `NO_GO_CURRENT_PROPOSAL`: no deterministic core is declared at all.
+  This declines the *current plan* for deterministic conversion, **not**
+  the original skill or every conceivable future hybrid use case.
+
+All paths refuse compilation. `NO_GO_CURRENT_MORPH_PROPOSAL` is not a
+judgment of the skill's intrinsic quality. Missing evidence is not negative
+performance evidence. Symlink and file-replacement checks now bind the
+opened regular file to the pre-open file identity; SHA-256 is still checked
+against a separately supplied pin and cannot authenticate a publisher.

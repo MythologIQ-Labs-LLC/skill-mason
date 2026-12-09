@@ -7,6 +7,7 @@ model, install packages, contact hosts, or generate executable applications.
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import stat
@@ -32,14 +33,26 @@ def require(test, code, detail):
 
 
 def read_regular_file(path, limit):
+    """Pin file identity before reading and refuse symlink substitution."""
     source = Path(path)
     try:
-        meta = source.lstat()
-        require(stat.S_ISREG(meta.st_mode), "SOURCE_TYPE",
+        before = source.lstat()
+        require(stat.S_ISREG(before.st_mode), "SOURCE_TYPE",
                 "source must be a regular file, never a symlink or directory")
-        require(0 < meta.st_size <= limit, "SOURCE_BOUNDS", "input is empty or exceeds size limit")
-        data = source.read_bytes()
-        require(len(data) == meta.st_size, "SOURCE_CHANGED", "source changed during read")
+        require(0 < before.st_size <= limit, "SOURCE_BOUNDS", "invalid file size")
+        flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+        with os.fdopen(os.open(source, flags), "rb") as reader:
+            opened = os.fstat(reader.fileno())
+            require(stat.S_ISREG(opened.st_mode) and
+                    opened.st_ino == before.st_ino and opened.st_dev == before.st_dev,
+                    "SOURCE_CHANGED", "file identity changed before read")
+            data = reader.read(limit + 1)
+            after = os.fstat(reader.fileno())
+            require(0 < len(data) <= limit and len(data) == opened.st_size,
+                    "SOURCE_CHANGED", "file size changed during read")
+            require((opened.st_size, opened.st_mtime_ns, opened.st_ino) ==
+                    (after.st_size, after.st_mtime_ns, after.st_ino),
+                    "SOURCE_CHANGED", "file metadata changed during read")
         return data
     except OSError as exc:
         raise IntakeRefusal("SOURCE_IO", type(exc).__name__) from exc
@@ -113,6 +126,8 @@ def validate_plan(plan, source_digest, inventory):
             "PLAN_SCHEMA", "expected an experimental morph proposal")
     require(plan.get("source_sha256") == source_digest, "PLAN_SOURCE",
             "morph proposal must bind the exact source bytes")
+    require(inventory["format"] == "text-review-procedure", "PLAN_NEEDS_STRUCTURED_SOURCE",
+            "plain Markdown needs independently reviewed semantic extraction before step classification")
     require(isinstance(plan.get("task_family"), str) and plan["task_family"].strip(),
             "PLAN_SCOPE", "task family is absent")
     steps = plan.get("steps")
@@ -162,6 +177,8 @@ def validate_plan(plan, source_digest, inventory):
     if any(s["test_oracle"] == "UNKNOWN" for s in steps):
         blockers.append("VALIDATION_ORACLES_MISSING")
     return {"proposal_state": "STRUCTURALLY_COMPLETE_UNVERIFIED",
+            "qualification_lane": ("NO_GO_CURRENT_PROPOSAL" if
+                                   counts["deterministic"] == 0 else "HOLD_FOR_REVIEW"),
             "mode_counts": counts, "blockers": sorted(set(blockers)),
             "inference_execution_required": counts["inference"] > 0,
             "deterministic_full_conversion_supported": False}
@@ -177,21 +194,27 @@ def inspect(source_path, expected_sha256, plan_path=None):
     inventory = source_inventory(data, Path(source_path).name)
     require(inventory["step_count"] > 0, "SOURCE_NO_STEPS",
             "no explicit ordered action steps available for controlled review")
-    findings = {"proposal_state": "NOT_SUPPLIED", "mode_counts": None,
+    findings = {"proposal_state": "NOT_SUPPLIED", "qualification_lane": "HOLD_FOR_EXTRACTION",
+                "mode_counts": None,
                 "blockers": ["MORPH_PROPOSAL_MISSING", "INDEPENDENT_REVIEW_MISSING",
                              "SOURCE_ORIGIN_NOT_AUTHENTICATED", "PACKAGE_CLOSURE_NOT_VERIFIED",
                              "RIGHTS_NOT_ESTABLISHED", "BEHAVIORAL_BASELINE_NOT_MEASURED",
                              "HOST_CONTRACT_NOT_VERIFIED", "PRISM_TARGET_NOT_VERIFIED"],
                 "inference_execution_required": "UNKNOWN",
                 "deterministic_full_conversion_supported": False}
+    if inventory["format"] == "agent-skill-markdown":
+        findings["blockers"].append("SOURCE_SEMANTIC_EXTRACTION_REQUIRED")
     if plan_path is not None:
         raw = read_regular_file(plan_path, MAX_PLAN_BYTES)
         findings = validate_plan(parse_json(raw), digest, inventory)
+    decision = ("NO_GO_CURRENT_MORPH_PROPOSAL" if
+                findings["qualification_lane"] == "NO_GO_CURRENT_PROPOSAL" else
+                "HOLD_NO_APP_BUILD")
     return {"schema": SCHEMA, "state": "SOURCE_SCREENED_NO_BUILD_AUTHORITY",
             "source": {"sha256": digest, "bytes": len(data), "format": inventory["format"]},
             "inventory": inventory,
             **findings,
-            "decision": "HOLD_NO_APP_BUILD", "semantic_fitness": "NOT_ESTABLISHED",
+            "decision": decision, "semantic_fitness": "NOT_ESTABLISHED",
             "economic_value": "NOT_ESTABLISHED", "rights_qualified": False,
             "independent_review_passed": False, "prism_compiled": False,
             "host_task_acceptance": "NOT_RUN", "production_eligible": False}
