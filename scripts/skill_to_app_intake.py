@@ -63,7 +63,6 @@ def parse_json(data):
 
 def source_inventory(data, file_name):
     require(b"\x00" not in data, "SOURCE_BINARY", "NUL bytes are not supported")
-    sha256 = hashlib.sha256(data).hexdigest()
     if file_name == "procedure.json":
         procedure = parse_json(data)
         require(isinstance(procedure, dict) and
@@ -151,6 +150,7 @@ def validate_plan(plan, source_digest, inventory):
             "PLAN_AUTHORITY", "proposal cannot self-assert rights or independent acceptance")
     counts = {mode: sum(s["mode"] == mode for s in steps) for mode in MODES}
     blockers = ["INDEPENDENT_REVIEW_MISSING", "RIGHTS_NOT_ESTABLISHED",
+                "SOURCE_ORIGIN_NOT_AUTHENTICATED", "PACKAGE_CLOSURE_NOT_VERIFIED",
                 "BEHAVIORAL_BASELINE_NOT_MEASURED", "HOST_CONTRACT_NOT_VERIFIED",
                 "PRISM_TARGET_NOT_VERIFIED"]
     if counts["deterministic"] == 0:
@@ -179,6 +179,7 @@ def inspect(source_path, expected_sha256, plan_path=None):
             "no explicit ordered action steps available for controlled review")
     findings = {"proposal_state": "NOT_SUPPLIED", "mode_counts": None,
                 "blockers": ["MORPH_PROPOSAL_MISSING", "INDEPENDENT_REVIEW_MISSING",
+                             "SOURCE_ORIGIN_NOT_AUTHENTICATED", "PACKAGE_CLOSURE_NOT_VERIFIED",
                              "RIGHTS_NOT_ESTABLISHED", "BEHAVIORAL_BASELINE_NOT_MEASURED",
                              "HOST_CONTRACT_NOT_VERIFIED", "PRISM_TARGET_NOT_VERIFIED"],
                 "inference_execution_required": "UNKNOWN",
