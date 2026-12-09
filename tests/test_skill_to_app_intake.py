@@ -82,6 +82,8 @@ class IntakeTests(unittest.TestCase):
                          {"deterministic": 7, "inference": 3, "unresolved": 2})
         self.assertIn("UNRESOLVED_SEMANTIC_STEPS", result["blockers"])
         self.assertIn("UNRESOLVED_SAFETY_CONTROLS", result["blockers"])
+        self.assertIn("SOURCE_ORIGIN_NOT_AUTHENTICATED", result["blockers"])
+        self.assertIn("PACKAGE_CLOSURE_NOT_VERIFIED", result["blockers"])
         self.assertEqual(result["decision"], "HOLD_NO_APP_BUILD")
         self.assertFalse(result["independent_review_passed"])
         self.assertFalse(result["prism_compiled"])
