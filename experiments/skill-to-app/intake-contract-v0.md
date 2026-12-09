@@ -1,0 +1,90 @@
+# Experimental skill-to-app intake: qualification before compilation
+
+**Status:** research prototype, not a product pivot or app. Owner direction is to
+prove one complete vertical slice before modifying the repository's public README,
+PRD, accepted architecture, or published product claims. See issue #100.
+
+## Hypothesis and evaluation contract
+
+A skill should **not** be sent to Prism simply because it is well written or
+has a recognizable procedure. The first decision is whether there is a bounded,
+valuable, testable application inside it. A source can also be useful as an
+agent skill while being a poor app candidate.
+
+Admission requires distinct evidence:
+1. Exact complete source bytes and sufficient license/rights to inspect, modify,
+   redistribute and execute the desired form, including nested dependencies.
+2. Observable repeatable user job and baseline, plus a **measurable practical
+   advantage** over keeping the original skill (not a developer preference).
+3. An explicit input/output contract, error taxonomy, authority/host boundary,
+   and preservation of all mandatory original safety/refusal conditions.
+4. Per-action source traceability into **deterministic**, **inference-dependent**,
+   or **unresolved**, without silently turning judgment into a rule.
+5. External facts, oracle inputs, policy authenticity and trust roots have
+   independently evidenced acquisition and verification.
+6. Independent semantic adjudication, a correct-by-construction *scoped* spec,
+   adversarial tests and original-vs-app comparisons on unseen tasks.
+
+Any missing gate is **HOLD/NO BUILD**, not a scoring penalty that can be
+compensated by good prose or a large corpus popularity score.
+
+## Current executable surface
+
+`scripts/skill_to_app_intake.py` is a **pure Python read-only screening
+utility**. It accepts a bounded regular `procedure.json` or `SKILL.md`
+as inert bytes and a **separately supplied exact SHA-256 pin**. It does not
+run commands in the source, contact a model, fetch packages, or install an app.
+It records structure, safe action digests, missing authorities and explicit
+non-eligibility.
+
+`--proposal` is an optional author-origin morph hypothesis. The checker
+requires complete ordered step coverage, an oracle for every proposed
+deterministic step, a trace for **every** source stop condition, a stated
+baseline/value hypothesis, and exact source-hash binding. No independent
+review or rights claim may be asserted by this untrusted proposal. Invalid
+or missing evidence fails closed.
+
+```sh
+python3 -m scripts.skill_to_app_intake \
+  --source pilots/first-party/release-readiness-review-v2/procedure.json \
+  --expected-sha256 608bb8a70626faae7083bcd9fc97a4b284d5f53cb6a083285da273145f06792f \
+  --proposal experiments/skill-to-app/release-readiness-v2-morph-proposal.json
+python3 -m unittest discover -s tests -p 'test_skill_to_app_intake.py' -v
+```
+
+The structured original source is recorded in the existing
+`pilots/first-party/README.md` inventory at its immutable hash; that file
+is *not* modified by this experiment. The morph proposal conservatively
+classifies 7 of 12 actions as potentially deterministic, 3 as inference,
+2 as unresolved; **one of eight refusal controls remains unresolved**.
+This is **author-side decomposition only**, not independent semantic labels,
+observed behavior, verified rights, or any Prism build. The required output is
+`HOLD_NO_APP_BUILD` until those gaps are resolved through legitimate evidence.
+
+## Explicit adversarial cases
+
+- Exact file hash drift, duplicate JSON keys, oversized/binary/symlink source.
+- Glossy Markdown that lacks reliable inputs, outputs, refusals or test oracles.
+- All-inference tasks that have no declared deterministic kernel.
+- Missing, duplicate or scrambled step mappings; missing/refashioned refusal.
+- Deterministic-claimed operation without an observable expected output.
+- Forged rights/independent-acceptance fields from an author proposal.
+- Prompt-injection-like source text being executed rather than read as inert data.
+- Repeated inspection producing byte-identical JSON receipts.
+
+An executable screening check is **not** semantic fit certification.
+Even a structurally complete plan emits `HOLD_NO_APP_BUILD`. That limit is
+intentional, not an incomplete production gate being silently treated as GO.
+
+## Next development priority
+
+Before compiling any application, obtain an independently reviewed,
+source-bound contract for the **smallest deterministic kernel**: exact-head
+policy gate aggregation with a nonempty, complete owner-required gate set,
+typed evidence states and explicit unknowns. Validate a real value case and
+rights. Use the native, version-pinned Prism toolchain only once that contract
+has cleared independent review. Differentially test the built kernel against
+the original agent skill on unseen positive/negative/adversarial cases.
+Record costs, omissions, false ready verdicts, review effort and residual
+inference. Only after a usable application passes those tests should an
+owner-approved new product ADR/README/PRD be proposed.
