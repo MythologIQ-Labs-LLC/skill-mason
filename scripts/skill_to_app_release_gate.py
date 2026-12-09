@@ -6,6 +6,7 @@ this function neither verifies source policy authority nor authenticates CI,
 artifact signatures, rights, execution environment, exceptions or target scope.
 """
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -83,14 +84,15 @@ def reduce_claims(document):
 
     rows = []
     for target, gate in sorted(declared):
-        obs = observed.get((target, gate), [])
-        if len(obs) != 1:
-            # Different retries cannot be ordered by array order: even two
-            # identical claims require a separate accepted attempt-selection rule.
+        all_obs = observed.get((target, gate), [])
+        obs = [o for o in all_obs if o["revision"] == document["candidate_revision"]]
+        historical_count = len(all_obs) - len(obs)
+        if not obs:
             status = "NOT_ESTABLISHED"
-            reason = "MISSING_OBSERVATION" if not obs else "MULTIPLE_ATTEMPTS_UNRESOLVED"
-        elif obs[0]["revision"] != document["candidate_revision"]:
-            status, reason = "NOT_ESTABLISHED", "REVISION_MISMATCH"
+            reason = "REVISION_MISMATCH" if historical_count else "MISSING_OBSERVATION"
+        elif len(obs) > 1:
+            # Same-revision retries still need an accepted selection rule.
+            status, reason = "NOT_ESTABLISHED", "MULTIPLE_ATTEMPTS_UNRESOLVED"
         elif obs[0]["outcome"] == "failed":
             status, reason = "FAILURE_CLAIM", "REPORTED_FAILED"
         elif obs[0]["outcome"] == "passed":
@@ -98,7 +100,12 @@ def reduce_claims(document):
         else:
             status, reason = "NOT_ESTABLISHED", "NONPASS_TERMINATION"
         rows.append({"target": target, "gate": gate, "state": status,
-                     "reason": reason, "observation_count": len(obs)})
+                     "reason": reason, "observation_count": len(all_obs),
+                     "candidate_observation_count": len(obs),
+                     "historical_observation_count": historical_count,
+                     "historical_failure_claim_count": sum(
+                         o["outcome"] == "failed" for o in all_obs
+                         if o["revision"] != document["candidate_revision"])})
 
     if any(x["state"] == "FAILURE_CLAIM" for x in rows):
         decision = "CONDITIONAL_HOLD"
@@ -106,8 +113,24 @@ def reduce_claims(document):
         decision = "EVIDENCE_INCOMPLETE"
     else:
         decision = "CONDITIONAL_ALL_REPORTED_PASS"
+    canonical = {
+        "schema": SCHEMA,
+        "candidate_revision": document["candidate_revision"],
+        "policy_revision": document["policy_revision"],
+        "targets": sorted(targets),
+        "requirements": [{"target": t, "gate": g} for t, g in sorted(declared)],
+        "observations": sorted(raw_observations,
+                               key=lambda o: (o["target"], o["gate"], o["revision"],
+                                              o["attempt_id"], o["outcome"]))
+    }
+    input_digest = hashlib.sha256(json.dumps(
+        canonical, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+    ).encode("ascii")).hexdigest()
     return {"schema": "qortara/release-gate-claims-receipt/0",
             "state": decision,
+            "candidate_revision": document["candidate_revision"],
+            "policy_revision": document["policy_revision"],
+            "canonical_claim_sha256": input_digest,
             "rows": rows,
             "counts": {s: sum(x["state"] == s for x in rows)
                        for s in ("PASS_CLAIM", "FAILURE_CLAIM", "NOT_ESTABLISHED")},

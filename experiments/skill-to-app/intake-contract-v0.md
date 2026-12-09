@@ -108,3 +108,21 @@ judgment of the skill's intrinsic quality. Missing evidence is not negative
 performance evidence. Symlink and file-replacement checks now bind the
 opened regular file to the pre-open file identity; SHA-256 is still checked
 against a separately supplied pin and cannot authenticate a publisher.
+
+## Release-gate claim reducer: source-driven corrections
+
+The frozen release-readiness v2 case `fixed-head-fresh-retest` exposes a
+material bug in the original reducer: mixing historical old-head failures
+with current-head passes would hide the fresh candidate outcome behind a
+generic multiple-attempt hold. Current-head observations are now evaluated
+separately; historical counts, including failures, remain visible. Multiple
+same-head observations remain unresolved absent an accepted selection rule.
+Every receipt binds candidate and policy identifiers plus the canonical
+SHA-256 of all claims, including historical observations and attempt IDs.
+This is a claim identity, not verification of authenticity.
+
+The existing first-party method remains the comparator. A signature or
+artifact-provenance task cannot be squeezed into a CI gate claim reducer;
+an apparently matching conditional disposition is not a complete source-skill
+answer. Policy conflict and authority questions must remain outside this
+kernel's claimed coverage.

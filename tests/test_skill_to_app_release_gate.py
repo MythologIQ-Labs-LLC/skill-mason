@@ -89,6 +89,40 @@ class GateClaimsTests(unittest.TestCase):
         x["observations"][0]["outcome"] = "failed"
         self.assertEqual(reduce_claims(x)["state"], "EVIDENCE_INCOMPLETE")
 
+    def test_historical_failure_does_not_hide_fresh_candidate_pass(self):
+        x = fixture()
+        old = x["observations"][0].copy()
+        old.update(revision=OLD_HEAD, outcome="failed", attempt_id="old-run")
+        x["observations"].append(old)
+        r = reduce_claims(x)
+        self.assertEqual(r["state"], "CONDITIONAL_ALL_REPORTED_PASS")
+        row = next(z for z in r["rows"] if z["gate"] == "test" and z["target"] == "linux")
+        self.assertEqual(row["candidate_observation_count"], 1)
+        self.assertEqual(row["historical_observation_count"], 1)
+        self.assertEqual(row["historical_failure_claim_count"], 1)
+        self.assertFalse(r["release_authority"])
+
+    def test_historical_pass_does_not_override_fresh_failure(self):
+        x = fixture()
+        old = x["observations"][0].copy()
+        old.update(revision=OLD_HEAD, attempt_id="old-run")
+        x["observations"][0]["outcome"] = "failed"
+        x["observations"].append(old)
+        self.assertEqual(reduce_claims(x)["state"], "CONDITIONAL_HOLD")
+
+    def test_receipt_binds_exact_claims_and_candidate_policy_identities(self):
+        x = fixture()
+        a = reduce_claims(x)
+        self.assertEqual(a["candidate_revision"], HEAD)
+        self.assertEqual(a["policy_revision"], POLICY)
+        self.assertEqual(len(a["canonical_claim_sha256"]), 64)
+        x["observations"][0]["attempt_id"] = "run-other"
+        b = reduce_claims(x)
+        self.assertEqual(a["state"], b["state"])
+        self.assertNotEqual(a["canonical_claim_sha256"], b["canonical_claim_sha256"])
+        x["policy_revision"] = "d" * 40
+        self.assertNotEqual(b["canonical_claim_sha256"], reduce_claims(x)["canonical_claim_sha256"])
+
     def test_skipped_cancelled_are_not_pass(self):
         for outcome in ("skipped", "cancelled"):
             with self.subTest(outcome=outcome):
