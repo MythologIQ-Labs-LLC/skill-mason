@@ -108,7 +108,7 @@ class MaturityTests(unittest.TestCase):
                 path.write_bytes(raw)
                 member["size"] = len(raw)
                 member["blob"] = hashlib.sha1(
-                    ("blob " + str(len(raw)) + "\\0").encode("ascii") + raw).hexdigest()
+                    b"blob " + str(len(raw)).encode("ascii") + bytes(1) + raw).hexdigest()
             r["records"][0]["members"] = copy.deepcopy(x["members"])
             got = screen(x, r, root)
             self.assertTrue(got["candidate_bytes_verified"])
@@ -131,6 +131,16 @@ class MaturityTests(unittest.TestCase):
             with self.assertRaises(IntakeRefusal) as ctx:
                 screen(x, r, root)
             self.assertEqual(ctx.exception.code, "SNAPSHOT_MISSING_MEMBER")
+
+    def test_snapshot_blob_hash_matches_real_git_object_format(self):
+        from scripts.skill_to_app_maturity import verify_snapshot_members
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "hello.txt").write_bytes(b"hello\n")
+            # Independently obtained with git hash-object --stdin.
+            verify_snapshot_members(root, {
+                "hello.txt": ("100644", "ce013625030ba8dba906f756967f9e9ca394464a", 6)
+            })
 
     def test_registry_pin_changes_require_explicit_new_selection(self):
         raw = REG.read_bytes()

@@ -105,7 +105,7 @@ def verify_snapshot_members(root, expected):
             require(size <= remaining, "SNAPSHOT_BOUNDS", "snapshot exceeds byte budget")
             data = read_regular_file(path, size)
             require(len(data) == size, "SNAPSHOT_SIZE", "snapshot member size differs")
-            digest = hashlib.sha1(("blob " + str(len(data)) + "\\0").encode("ascii") + data).hexdigest()
+            digest = hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + bytes(1) + data).hexdigest()
             require(digest == blob, "SNAPSHOT_BLOB_MISMATCH", "snapshot member bytes differ")
             remaining -= len(data)
             actual.add(relative)

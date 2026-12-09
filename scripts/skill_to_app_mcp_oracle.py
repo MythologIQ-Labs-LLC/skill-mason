@@ -4,6 +4,7 @@ import argparse
 import copy
 import hashlib
 import importlib.util
+import io
 import itertools
 import json
 import os
@@ -36,7 +37,7 @@ def unpack_verified(archive, root, candidate):
     require(hashlib.sha256(raw).hexdigest() == ARCHIVE_SHA, "ARCHIVE_DRIFT",
             "published archive SHA-256 mismatch")
     expected = validate_members(candidate["members"])
-    with zipfile.ZipFile(archive) as z:
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
         infos = z.infolist()
         require(len(infos) <= 30 and len({i.filename for i in infos}) == len(infos),
                 "ZIP_INVENTORY", "unexpected or duplicate archive entries")
