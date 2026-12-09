@@ -35,7 +35,9 @@ utility**. It accepts a bounded regular `procedure.json` or `SKILL.md`
 as inert bytes and a **separately supplied exact SHA-256 pin**. It does not
 run commands in the source, contact a model, fetch packages, or install an app.
 It records structure, safe action digests, missing authorities and explicit
-non-eligibility.
+non-eligibility. **A caller-supplied SHA-256 identifies expected bytes but
+does not authenticate the publisher or independently verify full package
+closure**; both remain visible blocking findings.
 
 `--proposal` is an optional author-origin morph hypothesis. The checker
 requires complete ordered step coverage, an oracle for every proposed
