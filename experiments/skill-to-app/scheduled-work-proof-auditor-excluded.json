@@ -1,0 +1,29 @@
+{
+  "schema": "qortara/stable-reference-candidate/1",
+  "repository": "Knapp-Kevin/skillz",
+  "skill": "scheduled-work-proof-auditor",
+  "version": "1.1.0",
+  "source_commit": "53b1b2ff80f2047609bdbb944a3628988474b8e6",
+  "package_tree": "5417ad3a695da7eb81f20c559414d14453a31525",
+  "members": [
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "blob": "023abdb34298b27580d1d303084aca942050585e",
+      "size": 1068
+    },
+    {
+      "path": "SKILL.md",
+      "mode": "100644",
+      "blob": "10e24daf446e203e0c9e444c38a244b837be5377",
+      "size": 9510
+    },
+    {
+      "path": "examples/synthetic-cases.md",
+      "mode": "100644",
+      "blob": "a6198bd9faafaefc8f0de9a93f7027275a427852",
+      "size": 2401
+    }
+  ],
+  "license": "MIT"
+}

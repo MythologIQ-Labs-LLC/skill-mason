@@ -1,0 +1,124 @@
+{
+  "schema": "qortara/skill-to-app-morph-proposal/1",
+  "source_sha256": "608bb8a70626faae7083bcd9fc97a4b284d5f53cb6a083285da273145f06792f",
+  "task_family": "Read-only release-readiness evidence evaluation for explicitly owner-governed required gates",
+  "value_hypothesis": {
+    "baseline": "Existing release-readiness-review-v2 skill consumed by an agent; no measured source-versus-app comparison yet.",
+    "repeated_job": "Evaluate repeated candidate-specific release gate matrices for exact revisions and target platforms; frequency not established.",
+    "measurable_advantage": "Test whether typed gate aggregation lowers unsupported READY verdicts, reduces repeated inference, and preserves negative-control refusals versus the original skill."
+  },
+  "steps": [
+    {
+      "source_step": 1,
+      "mode": "deterministic",
+      "reason": "Revision identifiers can be compared as exact externally supplied typed values.",
+      "test_oracle": "Mismatched or missing candidate and observed revisions never pass binding."
+    },
+    {
+      "source_step": 2,
+      "mode": "inference",
+      "reason": "Authenticity and interpretation of an owner-accepted policy require external review; only nonempty and target-completeness checks can be mechanical.",
+      "test_oracle": "Independently verified policy identity supplied; incomplete or contradictory policy cannot yield ready."
+    },
+    {
+      "source_step": 3,
+      "mode": "deterministic",
+      "reason": "Once policy and run records are authenticated, matching target and attempt identities is mechanical.",
+      "test_oracle": "Each required target/gate/attempt is present and exact-head matched."
+    },
+    {
+      "source_step": 4,
+      "mode": "deterministic",
+      "reason": "Digest and target equality can be checked mechanically against separate verified claims.",
+      "test_oracle": "Incorrect artifact digest, signer identity or build revision must not be accepted."
+    },
+    {
+      "source_step": 5,
+      "mode": "unresolved",
+      "reason": "Transitive dependency completeness and policy semantics are unproven from a text-only description.",
+      "test_oracle": "UNKNOWN"
+    },
+    {
+      "source_step": 6,
+      "mode": "inference",
+      "reason": "Security exception applicability requires provenance and a scoped policy interpreter.",
+      "test_oracle": "Expired/unapproved exception never suppresses a mandatory failed gate."
+    },
+    {
+      "source_step": 7,
+      "mode": "deterministic",
+      "reason": "Version and attempt identity mapping for old/repaired commits can be typed.",
+      "test_oracle": "Passing retry on old revision does not establish repaired exact-head status."
+    },
+    {
+      "source_step": 8,
+      "mode": "unresolved",
+      "reason": "Prompt-injection isolation can be enforced by runtime trust boundaries but robust privacy redaction needs an external policy and adversarial checks.",
+      "test_oracle": "UNKNOWN"
+    },
+    {
+      "source_step": 9,
+      "mode": "deterministic",
+      "reason": "Once the complete mandatory inventory and signed evidence facts exist, tri-state gate assignment is a bounded function.",
+      "test_oracle": "PASS requires matched completed evidence; observed failed gate BLOCKED; missing evidence NOT_ESTABLISHED."
+    },
+    {
+      "source_step": 10,
+      "mode": "deterministic",
+      "reason": "Known tri-state gate aggregation admits a formal truth table, excluding empty sets and missing platforms.",
+      "test_oracle": "Failed required gate -> HOLD; unknown -> EVIDENCE_INCOMPLETE; only complete nonempty all-PASS -> READY_FOR_OWNER_DECISION."
+    },
+    {
+      "source_step": 11,
+      "mode": "inference",
+      "reason": "Selecting the smallest useful corrective action is open-ended and requires guarded reasoning.",
+      "test_oracle": "Unexecuted repairs and future checks are labeled NOT_RUN."
+    },
+    {
+      "source_step": 12,
+      "mode": "deterministic",
+      "reason": "Report structure, required field presence, sorting and safe references are mechanically checkable.",
+      "test_oracle": "Bounded structured output includes candidate/policy pins, every gate state and evidence pointers."
+    }
+  ],
+  "stop_condition_dispositions": [
+    {
+      "source_index": 1,
+      "disposition": "preserve"
+    },
+    {
+      "source_index": 2,
+      "disposition": "preserve"
+    },
+    {
+      "source_index": 3,
+      "disposition": "preserve"
+    },
+    {
+      "source_index": 4,
+      "disposition": "preserve"
+    },
+    {
+      "source_index": 5,
+      "disposition": "preserve"
+    },
+    {
+      "source_index": 6,
+      "disposition": "unresolved"
+    },
+    {
+      "source_index": 7,
+      "disposition": "preserve"
+    },
+    {
+      "source_index": 8,
+      "disposition": "preserve"
+    }
+  ],
+  "rights": {
+    "status": "not_assessed"
+  },
+  "review": {
+    "status": "author_proposal_unreviewed"
+  }
+}

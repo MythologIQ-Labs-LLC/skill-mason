@@ -1,0 +1,32 @@
+name: Experimental published MCP auditor source oracle
+# Branch-only evidence experiment. No model credentials, deployment, or Prism claim.
+on:
+  pull_request:
+    paths:
+      - 'scripts/skill_to_app_mcp_oracle.py'
+      - '.github/workflows/skill-to-app-source-oracle.yml'
+permissions:
+  contents: read
+jobs:
+  published-source-oracle:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'experiment/skill-to-app-intake-gate'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Retrieve exact public stable reference archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --max-time 45 --max-filesize 256000 \
+            'https://github.com/Knapp-Kevin/skillz/releases/download/authored-fdfbbe3a45a9acdfb21c5d0918671356e552aa96/mcp-tool-surface-auditor.zip' \
+            -o "$RUNNER_TEMP/reference.zip"
+          printf '%s  %s\n' 'ba80b8153ce33b6ec4410e3509c6cca58632e85fa8c2f1336addf5a17a90da51' "$RUNNER_TEMP/reference.zip" | sha256sum -c -
+      - name: Match package bytes and run original tests plus independent finite expectations
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B -m scripts.skill_to_app_mcp_oracle --archive "$RUNNER_TEMP/reference.zip"

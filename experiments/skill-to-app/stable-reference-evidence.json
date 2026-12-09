@@ -1,0 +1,98 @@
+{
+  "schema": "qortara/stable-reference-evidence/1",
+  "evidence_class": "AUTHOR_READBACK_OF_RECORDED_INDEPENDENT_ACCEPTANCE",
+  "records": [
+    {
+      "repository": "Knapp-Kevin/skillz",
+      "skill": "mcp-tool-surface-auditor",
+      "version": "1.0.0",
+      "source_commit": "fdfbbe3a45a9acdfb21c5d0918671356e552aa96",
+      "package_tree": "080ec97a4325e98b3adf47cb5f6462455d5100cc",
+      "members": [
+        {
+          "path": "LICENSE",
+          "mode": "100644",
+          "blob": "023abdb34298b27580d1d303084aca942050585e",
+          "size": 1068
+        },
+        {
+          "path": "README.md",
+          "mode": "100644",
+          "blob": "ed63c83f847125c8bf1018932689d0cdfeb04870",
+          "size": 5055
+        },
+        {
+          "path": "SKILL.md",
+          "mode": "100644",
+          "blob": "de2657b86ad500054bb2024ecb84c3fb00d698e9",
+          "size": 19615
+        },
+        {
+          "path": "examples/acceptance.md",
+          "mode": "100644",
+          "blob": "53ffa6f0518a4313a1778cf8344768a7a1da4d5e",
+          "size": 7232
+        },
+        {
+          "path": "examples/synthetic-18-versus-12.json",
+          "mode": "100644",
+          "blob": "a537bd577494be640f151a8d6dde8ceeeedddc45",
+          "size": 13014
+        },
+        {
+          "path": "examples/synthetic-expected-binding.json",
+          "mode": "100644",
+          "blob": "bb6fbc51500d173afc55df2796565453ccc32fb6",
+          "size": 416
+        },
+        {
+          "path": "examples/synthetic-scoped-mixed-coverage.json",
+          "mode": "100644",
+          "blob": "1bc6ebd026e14d08fa87bc39a0507e6d0fde7ffa",
+          "size": 2542
+        },
+        {
+          "path": "scripts/audit.py",
+          "mode": "100644",
+          "blob": "e74eb68598f1025c828fca4ce59ce1770904ba8c",
+          "size": 22821
+        },
+        {
+          "path": "tests/test_audit.py",
+          "mode": "100644",
+          "blob": "e64f96eb5646eb433f30aecc77bad887358c6195",
+          "size": 62213
+        }
+      ],
+      "license": "MIT",
+      "acceptance": {
+        "scope": "stable-portable-reference",
+        "candidate_commit": "1e5d6012d9fbc766bed734e626163979107863b0",
+        "package_tree": "080ec97a4325e98b3adf47cb5f6462455d5100cc",
+        "decision": "ACCEPT_SCOPE",
+        "receipt": "https://github.com/Knapp-Kevin/skillz/issues/1097#issuecomment-7420123245"
+      },
+      "delivery": {
+        "package_tree": "080ec97a4325e98b3adf47cb5f6462455d5100cc",
+        "source_commit": "fdfbbe3a45a9acdfb21c5d0918671356e552aa96",
+        "tag": "authored-fdfbbe3a45a9acdfb21c5d0918671356e552aa96",
+        "published_at": "2026-12-04T18:19:06Z",
+        "release_id": 469543584,
+        "asset": "mcp-tool-surface-auditor.zip",
+        "asset_id": 833393670,
+        "asset_sha256": "ba80b8153ce33b6ec4410e3509c6cca58632e85fa8c2f1336addf5a17a90da51",
+        "g6": "PASS",
+        "g7": "PASS",
+        "g8": "PASS",
+        "receipt": "https://github.com/Knapp-Kevin/skillz/issues/1097#issuecomment-7420288210"
+      },
+      "limitations": [
+        "REFERENCE_SCOPE_ONLY",
+        "NATIVE_HOST_NOT_RUN",
+        "COMPARATIVE_VALUE_NOT_ESTABLISHED",
+        "REVIEW_INDEPENDENCE_RECORDED_NOT_REAUTHENTICATED",
+        "CURRENT_CATALOG_REVIEW_FLAG_NEEDS_RE_REVIEW"
+      ]
+    }
+  ]
+}
